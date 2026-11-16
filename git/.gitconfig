@@ -18,5 +18,8 @@
 [push]
   default = current
 
+[init]
+  defaultBranch = main
+
 [include]
   path = ~/.gitconfig.local
