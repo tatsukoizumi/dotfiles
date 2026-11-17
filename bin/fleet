@@ -492,6 +492,13 @@ send() {
     full="$prompt$(cloud_contract)"
   else
     report="$STATE/reports/$(jq -r .slug <<<"$info")/$ts.md"
+    # 作業中の agent への追加依頼は、前の依頼とまとめて 1 つの report に書かれる。
+    # 新しいパスを渡すと report が前のパスに書かれ、watch が新しいパスを待ち続ける。
+    local prev_dispatch="$STATE/dispatch/$(jq -r .slug <<<"$info").json" prev_report
+    if [ "$(jq -r .status <<<"$info")" = working ] && [ -f "$prev_dispatch" ]; then
+      prev_report=$(jq -r '.report // empty' "$prev_dispatch")
+      [ -n "$prev_report" ] && [ ! -e "$prev_report" ] && report=$prev_report
+    fi
     mkdir -p "$(dirname "$report")"
     full="$prompt$(contract "$report" "$path")"
   fi
