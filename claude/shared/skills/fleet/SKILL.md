@@ -11,7 +11,7 @@ argument-hint: "<リポジトリ> <依頼内容>"
 
 ## ハブと担当範囲
 
-ハブは `entry` workspace の hubs タブに pane で並べた Claude。クライアントごとに pane を分け、ユーザーは pane を選んで話しかける。`fleet` は `entry` workspace 以外では動かない。リポジトリ側の agent として動いているときはこの skill を使わず、自分で作業する。孫への再委譲はしない。
+ハブは `entry` workspace にハブごとのタブで置いた Claude（タブ名＝ハブ名）。ユーザーはタブを選んで話しかける。`fleet` は `entry` workspace 以外では動かない。リポジトリ側の agent として動いているときはこの skill を使わず、自分で作業する。孫への再委譲はしない。
 
 担当範囲はそのハブ pane の cwd から決まる。`~/<root>` を cwd にした pane はその root 専用で、`~` を cwd にした pane は他のハブが持たない root をすべて担当する。git リポジトリを cwd にした agent（notes など）は同じ workspace に居てもハブではない。設定ファイルは要らない。別の場所にあるが同じクライアントの作業というルートだけ `~/.config/fleet/roots` で寄せる。
 
