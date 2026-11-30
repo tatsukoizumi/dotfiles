@@ -61,12 +61,12 @@ command_name="${root}-${action}"
 pane=$(worklog_pane)
 status=$(herdr agent get "$pane" | jq -r '.result.agent.agent_status // "unknown"')
 [ "$status" != blocked ] || die "work-log の agent が承認待ち（blocked）。herdr agent read $pane で確認する" 6
-# 前の作業の途中なら終わるのを待つ（入力が混ざらないように）
-[ "$status" = idle ] || herdr agent wait "$pane" --until idle --timeout "$TIMEOUT" >/dev/null
+# 前の作業の途中なら終わるのを待つ（入力が混ざらないように）。フォーカスの無い pane は終わると idle ではなく done になる
+case "$status" in idle | done) ;; *) herdr agent wait "$pane" --until idle --until done --timeout "$TIMEOUT" >/dev/null ;; esac
 
 text="/${command_name}"
 [ $# -gt 0 ] && text="$text $*"
-herdr agent prompt "$pane" "$text" --wait --until idle --until blocked --timeout "$TIMEOUT" >/dev/null \
+herdr agent prompt "$pane" "$text" --wait --until idle --until done --until blocked --timeout "$TIMEOUT" >/dev/null \
   || die "work-log の agent が ${TIMEOUT}ms 以内に終わらない。herdr agent read $pane で確認する" 7
 
 herdr agent read "$pane" --source recent --lines 15
