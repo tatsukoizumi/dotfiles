@@ -427,14 +427,27 @@ EOF
 # 書き換える。投入のたびにユーザーの既定が変わらないよう、切り替え後に元の行へ戻す。
 # また /model は working にならず即座に終わるため、agent wait では完了を検知できない。
 # 確認メッセージが出る前に本文を送ると入力が捨てられるので、画面に出るまで待つ。
+# herdr agent read は pane の状態によって返らないことがあるので、待つ時間に上限を付ける
+read_pane() {
+  perl -e 'alarm shift; exec @ARGV' 5 herdr agent read "$1" --source visible 2>/dev/null || true
+}
+
+# 下の状態行（例: 「Opus 5.5 · Forcer」）に指定のモデル名が出ていれば、切り替え済みとみなす
+model_already_set() {
+  read_pane "$1" | tail -n 4 | grep -qi -- "$MODEL"
+}
+
 switch_model() {
   local slug=$1 ccd=$2 settings line i
+  if model_already_set "$slug"; then
+    return 0
+  fi
   [ "$ccd" = default ] && ccd="$HOME/.claude"
   settings="$ccd/settings.json"
   line=$(grep -m1 -E '^[[:space:]]*"model":' "$settings" 2>/dev/null || true)
   herdr agent prompt "$slug" "/model ${MODEL}" >/dev/null
   for i in $(seq 1 30); do
-    herdr agent read "$slug" 2>/dev/null | tail -n 15 | grep -q 'Set model to' && break
+    read_pane "$slug" | tail -n 15 | grep -q 'Set model to' && break
     sleep 0.5
   done
   sleep 1
